@@ -21,7 +21,10 @@
 /build
 
 # misc
+/.idea/
+/AGENTS.md
 .DS_Store
+Thumbs.db
 *.pem
 
 # debug
@@ -30,9 +33,11 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# local env files
-.env*.local
+# environment files and shareable templates
 .env
+.env.*
+!.env.example
+!.env.*.example
 
 # vercel
 .vercel
