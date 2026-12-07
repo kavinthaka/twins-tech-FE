@@ -1,0 +1,124 @@
+.section {
+    min-width: 0;
+    padding: clamp(12px, 3vw, 20px);
+    border: 1px solid #21262d;
+    border-radius: 12px;
+    background: #161b22;
+    color: #e6e9ef;
+}
+
+.section h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+}
+
+.section input:not([type="hidden"]),
+.section textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    background: #0d1117;
+    color: #e6e9ef;
+    font: inherit;
+}
+
+.section textarea {
+    display: block;
+    resize: vertical;
+}
+
+.section input::placeholder,
+.section textarea::placeholder {
+    color: #aab1bd;
+}
+
+.section :focus-visible {
+    outline: 2px solid #b9a4ff;
+    outline-offset: 2px;
+}
+
+.tableContainer {
+    overflow-x: auto;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    background: #0d1117;
+}
+
+.table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.table th,
+.table td {
+    padding: 8px;
+}
+
+.table th {
+    background: #161b22;
+    color: #aab1bd;
+    font-size: 14px;
+}
+
+.table td {
+    border-top: 1px solid #21262d;
+}
+
+.table .actionCell {
+    width: 64px;
+    text-align: center;
+}
+
+.addButton,
+.removeButton {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.addButton {
+    margin-top: 16px;
+    padding: 8px 12px;
+    border-color: #7b5cff;
+    background: #161b22;
+    color: #b9a4ff;
+}
+
+.removeButton {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-color: #21262d;
+    background: #161b22;
+    color: #aab1bd;
+}
+
+.addButton:hover:enabled,
+.removeButton:hover:enabled {
+    border-color: #b9a4ff;
+    color: #e6e9ef;
+}
+
+.addButton:disabled,
+.removeButton:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+@media (max-width: 600px) {
+    .table th,
+    .table td {
+        padding: 6px;
+    }
+
+    .table .actionCell {
+        width: 48px;
+    }
+}
