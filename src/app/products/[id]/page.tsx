@@ -7,7 +7,7 @@ import {categorySlug} from '@/lib/categories';
 import {useGetProductByIdQuery} from '@/store/api/productsApi';
 import {useAppDispatch} from '@/store';
 import {addToCart} from '@/store/cartSlice';
-import styles from './ProductDetailPage.module.css';
+import styles from '@/styles/pages/ProductDetailPage.module.css';
 
 export default function ProductDetailPage() {
     const params = useParams();

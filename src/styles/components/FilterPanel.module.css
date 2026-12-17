@@ -1,0 +1,35 @@
+.panel {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.section {
+    background: #161b22;
+    border: 1px solid #21262d;
+    padding: 24px;
+}
+
+.heading {
+    color: #e6e9ef;
+}
+
+.category {
+    margin-top: 20px;
+    display: inline-block;
+    padding: 8px 12px;
+    background: #0d1117;
+    color: #e6e9ef;
+}
+
+.option {
+    display: block;
+    margin-top: 16px;
+    color: #aab1bd;
+    cursor: pointer;
+}
+
+.checkbox {
+    margin-right: 10px;
+}

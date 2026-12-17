@@ -1,3 +1,71 @@
+.footer {
+    background: #161b22;
+    color: #aab1bd;
+    font-family: 'Outfit', system-ui, sans-serif;
+    margin-top: 80px;
+    border-top: 1px solid #21262d;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#7b5cff,#9d7bff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.name {
+    color: #e6e9ef;
+    font-size: 30px;
+    margin: 0;
+}
+
+.contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.contact {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.address {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.pin {
+    margin-top: 4px;
+}
+
+.heading {
+    color: #e6e9ef;
+    font-size: 22px;
+    margin-bottom: 28px;
+}
+
+.links {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
 .main {
     display: grid;
     grid-template-columns: 2fr repeat(3, 1fr);
@@ -71,4 +139,8 @@
     .main {
         grid-template-columns: 1fr;
     }
+}
+
+.contacts svg {
+    color: #7b5cff;
 }

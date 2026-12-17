@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {ArrowLeft, ImagePlus} from 'lucide-react';
 import {categories} from '@/lib/categories';
 import {useCreateProductMutation} from '@/store/api/productsApi';
-import styles from './AddProductForm.module.css';
+import styles from '@/styles/components/AddProductForm.module.css';
 import SpecificationTable from "@/components/SpecificationTable";
 
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];

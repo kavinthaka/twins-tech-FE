@@ -4,7 +4,7 @@ import {useRef, useState} from 'react';
 import Link from 'next/link';
 import {Eye, Star, X} from 'lucide-react';
 import type {Product} from '@/types';
-import styles from './ProductCard.module.css';
+import styles from '@/styles/components/ProductCard.module.css';
 import QuickView from "@/components/QuickView";
 
 export function ProductCard({

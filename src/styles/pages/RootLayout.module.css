@@ -1,0 +1,11 @@
+.body {
+    margin: 0;
+    background: #161b22;
+    color: #e6e9ef;
+    font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.main {
+    min-height: 100vh;
+    background: #161b22;
+}

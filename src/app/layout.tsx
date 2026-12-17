@@ -1,3 +1,4 @@
+import styles from '@/styles/pages/RootLayout.module.css';
 import type { Metadata } from 'next';
 import { Providers } from '@/store/Providers';
 import { Header } from '@/components/Header';
@@ -11,13 +12,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en">
-        <body
-            style={{ margin: 0, background: '#161b22', color: '#e6e9ef', fontFamily: "'Outfit', system-ui, sans-serif" }}
-        >
+        <body className={styles.body}>
         <Providers>
             <Header />
             {/* This is the "body" that changes with the URL */}
-            <main style={{ minHeight: '100vh', background: '#161b22' }}>
+            <main className={styles.main}>
                 {children}
             </main>
             <Footer />

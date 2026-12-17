@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
-import styles from "./SpecificationTable.module.css";
+import styles from "@/styles/components/SpecificationTable.module.css";
 
 export type SpecificationGroup = {
     title: string;

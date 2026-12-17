@@ -1,0 +1,46 @@
+.page {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    color: #e6e9ef;
+}
+
+.title {
+    font-size: 40px;
+    margin-bottom: 8px;
+}
+
+.description {
+    color: #aab1bd;
+    margin-bottom: 32px;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 24px;
+}
+
+.category {
+    background: #0d1117;
+    border: 1px solid #21262d;
+    overflow: hidden;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: #e6e9ef;
+    text-decoration: none;
+}
+
+.image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.label {
+    display: block;
+    padding: 16px 12px;
+}

@@ -1,4 +1,4 @@
-import styles from './Footer.module.css';
+import styles from '@/styles/components/Footer.module.css';
 
 import {
     Phone,
@@ -8,96 +8,36 @@ import {
 
 export default function Footer() {
     return (
-        <footer
-            style={{
-                background: '#161b22',
-                color: '#aab1bd',
-                fontFamily: "'Outfit', system-ui, sans-serif",
-                marginTop: '80px',
-                borderTop: '1px solid #21262d',
-            }}
-        >
+        <footer className={styles.footer}>
             {/* Main Footer */}
             <div className={styles.main}>
                 {/* Company */}
                 <div>
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '12px',
-                            marginBottom: '40px',
-                        }}
-                    >
-                        <div
-                            style={{
-                                width: '42px',
-                                height: '42px',
-                                borderRadius: '10px',
-                                background:
-                                    'linear-gradient(135deg,#7b5cff,#9d7bff)',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: '#fff',
-                                fontWeight: 700,
-                                fontSize: '18px',
-                            }}
-                        >
+                    <div className={styles.brand}>
+                        <div className={styles.logo}>
                             T
                         </div>
 
-                        <h2
-                            style={{
-                                color: '#e6e9ef',
-                                fontSize: '30px',
-                                margin: 0,
-                            }}
-                        >
+                        <h2 className={styles.name}>
                             TwinsTech
                         </h2>
                     </div>
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '24px',
-                        }}
-                    >
-                        <div
-                            style={{
-                                display: 'flex',
-                                gap: '14px',
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Phone size={18} color="#7b5cff"/>
+                    <div className={styles.contacts}>
+                        <div className={styles.contact}>
+                            <Phone size={18}/>
                             <span>+94 77 123 4567</span>
                         </div>
 
-                        <div
-                            style={{
-                                display: 'flex',
-                                gap: '14px',
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Mail size={18} color="#7b5cff"/>
+                        <div className={styles.contact}>
+                            <Mail size={18}/>
                             <span>info@twinstech.lk</span>
                         </div>
 
-                        <div
-                            style={{
-                                display: 'flex',
-                                gap: '14px',
-                                alignItems: 'flex-start',
-                            }}
-                        >
+                        <div className={styles.address}>
                             <MapPin
                                 size={18}
-                                color="#7b5cff"
-                                style={{marginTop: '4px'}}
+                                className={styles.pin}
                             />
                             <span>
                 TwinsTech ERP Solutions,
@@ -110,23 +50,11 @@ export default function Footer() {
 
                 {/* Products */}
                 <div>
-                    <h3
-                        style={{
-                            color: '#e6e9ef',
-                            fontSize: '22px',
-                            marginBottom: '28px',
-                        }}
-                    >
+                    <h3 className={styles.heading}>
                         Products
                     </h3>
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '18px',
-                        }}
-                    >
+                    <div className={styles.links}>
                         <span>ERP System</span>
                         <span>CRM Platform</span>
                         <span>Inventory Module</span>
@@ -136,23 +64,11 @@ export default function Footer() {
 
                 {/* Services */}
                 <div>
-                    <h3
-                        style={{
-                            color: '#e6e9ef',
-                            fontSize: '22px',
-                            marginBottom: '28px',
-                        }}
-                    >
+                    <h3 className={styles.heading}>
                         Services
                     </h3>
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '18px',
-                        }}
-                    >
+                    <div className={styles.links}>
                         <span>Consulting</span>
                         <span>Implementation</span>
                         <span>Support</span>
@@ -162,23 +78,11 @@ export default function Footer() {
 
                 {/* Company */}
                 <div>
-                    <h3
-                        style={{
-                            color: '#e6e9ef',
-                            fontSize: '22px',
-                            marginBottom: '28px',
-                        }}
-                    >
+                    <h3 className={styles.heading}>
                         Company
                     </h3>
 
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '18px',
-                        }}
-                    >
+                    <div className={styles.links}>
                         <span>About Us</span>
                         <span>Careers</span>
                         <span>Blog</span>
