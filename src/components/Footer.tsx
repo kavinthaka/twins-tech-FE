@@ -1,4 +1,4 @@
-'use client';
+import styles from './Footer.module.css';
 
 import {
     Phone,
@@ -18,19 +18,7 @@ export default function Footer() {
             }}
         >
             {/* Main Footer */}
-            <div
-                style={{
-                    maxWidth: '1400px',
-                    margin: '0 auto',
-                    padding: '80px 24px',
-                    display: 'grid',
-                    gridTemplateColumns: '2fr 1fr 1fr 1fr',
-                    gap: '80px',
-
-                    borderLeft: '1px solid #21262d',
-                    borderRight: '1px solid #21262d',
-                }}
-            >
+            <div className={styles.main}>
                 {/* Company */}
                 <div>
                     <div
@@ -199,75 +187,20 @@ export default function Footer() {
                 </div>
             </div>
 
-            {/* Bottom Bar */}
-            <div
-                style={{
-                    borderTop: '1px solid #21262d',
-                    background: '#111827',
-                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.02)',
-                }}
-            >
-                <div
-                    style={{
-                        maxWidth: '1400px',
-                        margin: '0 auto',
-                        minHeight: '80px',
-                        padding: '0 24px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                    }}
-                >
-                    <div
-                        style={{
-                            color: '#aab1bd',
-                            fontSize: '15px',
-                        }}
-                    >
-                        © Copyright 2026 - TwinsTech.
-                        All Rights Reserved.
-                    </div>
-
-                    {/* Payment */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            gap: '20px',
-                            alignItems: 'center',
-                            color: '#7b5cff',
-                            fontWeight: 600,
-                        }}
-                    >
-                        <span>VISA</span>
+            <div className={styles.bottom}>
+                <div className={styles.bottomRow}>
+                    <small className={styles.copyright}>
+                        &copy; 2026 TwinsTech. All rights reserved.
+                    </small>
+                    <div className={styles.payments}>
+                        <span>Visa</span>
                         <span>PayPal</span>
-                        <span>MasterCard</span>
+                        <span>Mastercard</span>
                     </div>
-
-                    {/* Social */}
-                    <div
-                        style={{
-                            display: 'flex',
-                            gap: '18px',
-                        }}
-                    >
-                        {/*<Facebook*/}
-                        {/*    color="#aab1bd"*/}
-                        {/*    size={22}*/}
-                        {/*    style={{ cursor: 'pointer' }}*/}
-                        {/*/>*/}
-
-                        {/*<Instagram*/}
-                        {/*    color="#aab1bd"*/}
-                        {/*    size={22}*/}
-                        {/*    style={{ cursor: 'pointer' }}*/}
-                        {/*/>*/}
-
-                        {/*<Linkedin*/}
-                        {/*    color="#aab1bd"*/}
-                        {/*    size={22}*/}
-                        {/*    style={{ cursor: 'pointer' }}*/}
-                        {/*/>*/}
-                    </div>
+                </div>
+                <div className={styles.wordmark} aria-hidden="true">
+                    <span className={styles.wordmarkInner}>TWINSTECH</span>
+                    <span>TWINSTECH</span>
                 </div>
             </div>
         </footer>
