@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import {Star, X} from "lucide-react";
-import styles from "./QuickView.module.css";
+import styles from "@/styles/components/QuickView.module.css";
 import {useEffect, useRef, useState} from "react";
 import {Product} from "@/types";
 

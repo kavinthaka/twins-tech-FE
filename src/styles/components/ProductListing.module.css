@@ -1,0 +1,41 @@
+.listing {
+    background: #161b22;
+    min-height: 100vh;
+    padding: 24px;
+}
+
+.layout {
+    display: flex;
+    gap: 24px;
+}
+
+.results {
+    flex: 1;
+}
+
+.summary {
+    color: #aab1bd;
+    scroll-margin-top: 188px;
+}
+
+.grid {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pagination {
+    margin-top: 40px;
+}
+
+.grid[data-view="grid3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid[data-view="grid2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid[data-view="list"] {
+    grid-template-columns: minmax(0, 1fr);
+}

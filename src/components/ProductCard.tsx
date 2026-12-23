@@ -4,7 +4,7 @@ import {useRef, useState} from 'react';
 import Link from 'next/link';
 import {Eye, Star, X} from 'lucide-react';
 import type {Product} from '@/types';
-import styles from './ProductCard.module.css';
+import styles from '@/styles/components/ProductCard.module.css';
 import QuickView from "@/components/QuickView";
 
 export function ProductCard({
@@ -17,6 +17,7 @@ export function ProductCard({
     const preview = useRef<HTMLDialogElement>(null);
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
     const previewTitleId = `preview-title-${product.id}`;
+    // Clicking the product name opens /products/[id].
     const productHref = `/products/${product.id}`;
     const outOfStock = product.qty !== undefined && product.qty <= 0;
     const {rating} = product;
