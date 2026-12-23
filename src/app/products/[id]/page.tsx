@@ -4,9 +4,9 @@ import { useState } from 'react';
 import {useParams} from 'next/navigation';
 import Link from 'next/link';
 import {categorySlug} from '@/lib/categories';
-import {useGetProductByIdQuery} from '@/store/api/productsApi';
-import {useAppDispatch} from '@/store';
-import {addToCart} from '@/store/cartSlice';
+import {useGetProductByIdQuery} from '@/api/productsApi';
+import {useAppDispatch} from '@/redux';
+import {addToCart} from '@/redux/cartSlice';
 import styles from '@/styles/pages/ProductDetailPage.module.css';
 
 export default function ProductDetailPage() {

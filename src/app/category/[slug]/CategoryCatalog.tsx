@@ -2,9 +2,9 @@
 
 import ProductListing from '@/components/ProductListing';
 import { categorySlug } from '@/lib/categories';
-import { useAppDispatch } from '@/store';
-import { useGetProductsQuery } from '@/store/api/productsApi';
-import { addToCart } from '@/store/cartSlice';
+import { useAppDispatch } from '@/redux';
+import { useGetProductsQuery } from '@/api/productsApi';
+import { addToCart } from '@/redux/cartSlice';
 
 export default function CategoryCatalog({ slug }: { slug: string }) {
     const { data, isLoading, isError } = useGetProductsQuery();
