@@ -10,8 +10,10 @@ import {addToCart} from '@/store/cartSlice';
 import styles from '@/styles/pages/ProductDetailPage.module.css';
 
 export default function ProductDetailPage() {
+    // The ID in /products/[id] comes from the URL as text.
     const params = useParams();
     const id = Number(params?.id);
+    // Skip the API request if the URL contains an invalid product ID.
     const {data: product, isLoading, isError} = useGetProductByIdQuery(id, {
         skip: !Number.isSafeInteger(id) || id <= 0,
     });
@@ -24,6 +26,7 @@ export default function ProductDetailPage() {
     if (isError || !product) return <p>Product not found.</p>;
 
     const images = product.imageUrls;
+    // Fall back to the first image if the selected image is no longer available.
     const activeImageIndex = selectedImageIndex < images.length ? selectedImageIndex : 0;
     const activeImage = images[activeImageIndex];
 

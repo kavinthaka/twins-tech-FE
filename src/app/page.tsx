@@ -12,6 +12,7 @@ export default function HomePage() {
             </p>
 
             <div className={styles.categories}>
+                {/* Each link opens /category/[slug], for example /category/ram. */}
                 {categories.map((c) => (
                     <Link
                         key={c.slug}

@@ -97,6 +97,7 @@ export default function Sidebar({
                                     <button
                                         key={name}
                                         onClick={() => {
+                                            // Only items with a link open a page. Every click closes the menu.
                                             if (href) router.push(href);
                                             onClose();
                                         }}
