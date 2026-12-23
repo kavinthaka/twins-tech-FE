@@ -1,4 +1,4 @@
-import {getBrands, getCategories} from '@/lib/productOptions';
+import {getBrands, getCategories} from '@/api/productOptions';
 import AddProductForm from '@/components/AddProductForm';
 
 export default async function AddProductPage() {

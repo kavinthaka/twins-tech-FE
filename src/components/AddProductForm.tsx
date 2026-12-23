@@ -4,7 +4,7 @@ import {useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft, ImagePlus} from 'lucide-react';
 import {categories as localCategories} from '@/lib/categories';
-import {useCreateProductMutation} from '@/store/api/productsApi';
+import {useCreateProductMutation} from '@/api/productsApi';
 import styles from '@/styles/components/AddProductForm.module.css';
 import SpecificationTable from "@/components/SpecificationTable";
 

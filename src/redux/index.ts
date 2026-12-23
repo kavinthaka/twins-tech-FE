@@ -1,6 +1,6 @@
 import {configureStore} from '@reduxjs/toolkit';
 import {TypedUseSelectorHook, useDispatch, useSelector} from 'react-redux';
-import {productsApi} from './api/productsApi';
+import {productsApi} from '@/api/productsApi';
 import cartReducer from './cartSlice';
 
 export const store = configureStore({
