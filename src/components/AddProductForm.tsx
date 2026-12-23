@@ -3,7 +3,7 @@
 import {useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft, ImagePlus} from 'lucide-react';
-import {categories} from '@/lib/categories';
+import {categories as localCategories} from '@/lib/categories';
 import {useCreateProductMutation} from '@/store/api/productsApi';
 import styles from '@/styles/components/AddProductForm.module.css';
 import SpecificationTable from "@/components/SpecificationTable";
@@ -12,7 +12,7 @@ const imageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image
 const maxImageBytes = 2 * 1024 * 1024;
 const maxImages = 5;
 const maxTotalImageBytes = 3 * 1024 * 1024;
-const brands = [
+const localBrands = [
     'AMD', 'Apple', 'Corsair', 'Dell', 'G.Skill', 'Gigabyte',
     'Kingston', 'Lenovo', 'NVIDIA', 'Samsung', 'Seagate', 'Western Digital',
 ];
@@ -26,7 +26,15 @@ function readImage(file: File): Promise<string> {
     });
 }
 
-export default function AddProductForm() {
+type ProductFormProps = {
+    apiCategories: {slug: string; label: string}[] | null;
+    apiBrands: string[] | null;
+};
+
+export default function AddProductForm({apiCategories, apiBrands}: ProductFormProps) {
+    // Keep the form usable while the Spring Boot database is empty.
+    const categories = apiCategories?.length ? apiCategories : localCategories;
+    const brands = apiBrands?.length ? apiBrands : localBrands;
     const [createProduct, {isLoading}] = useCreateProductMutation();
     const fileInput = useRef<HTMLInputElement>(null);
     const [images, setImages] = useState<{name: string; src: string; size: number}[]>([]);
@@ -115,6 +123,13 @@ export default function AddProductForm() {
                 <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true"/>Back</Link>
             </header>
             <form className={styles.panel} onSubmit={handleSubmit}>
+                {!apiCategories?.length && (
+                    <p>{apiCategories ? 'No active categories found.' : 'Could not load categories.'} Using local categories.</p>
+                )}
+                {!apiBrands?.length && (
+                    <p>{apiBrands ? 'No brands found.' : 'Could not load brands.'} Using local brands.</p>
+                )}
+                {!process.env.NEXT_PUBLIC_API_BASE_URL && <p>Products are saved in this browser only.</p>}
                 <fieldset disabled={isLoading || isReading} className={styles.fields}>
                     <div className={styles.imagePanel}
                          onDragOver={(event) => event.preventDefault()}
