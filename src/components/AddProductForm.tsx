@@ -7,6 +7,7 @@ import {createStockItem, saveImageKeys} from '@/api/stockItemApi';
 import styles from '@/styles/components/AddProductForm.module.css';
 import SpecificationTable, {type SpecificationGroup} from "@/components/SpecificationTable";
 import {getUploadUrls, uploadFile, type ImageTicket} from "@/api/imageUploadApi";
+import Toast from "@/components/Toast";
 
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const maxImageBytes = 2 * 1024 * 1024;
@@ -48,10 +49,13 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
     const [images, setImages] = useState<{ name: string; src: string; size: number, file: File }[]>([]);
     const [imageError, setImageError] = useState('');
     const [isReading, setIsReading] = useState(false);
-    const [error, setError] = useState('');
     const [isSaved, setIsSaved] = useState(false);
     // Set when the stock item was saved but its images failed.
     const [savedStockItemId, setSavedStockItemId] = useState<number | null>(null);
+
+    const [skuError, setSkuError] = useState('');
+    const [nameError, setNameError] = useState('');
+    const [serverError, setServerError] = useState('');
 
     async function selectImages(files: FileList) {
         if (isLoading || isReading || files.length === 0) return;
@@ -72,7 +76,7 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
 
         setIsReading(true);
         setImageError('');
-        setError('');
+        setServerError('');
         try {
             const added = await Promise.all(selected.map(async (file) => ({
                 name: file.name,
@@ -97,15 +101,17 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
         const name = String(data.get('name')).trim();
         const brand = String(data.get('brand')).trim();
         const stock = String(data.get('stock'));
-        setError('');
+        setSkuError('');
+        setNameError('');
+        setServerError('');
         setIsSaved(false);
 
         if (!sku) {
-            setError('Enter a SKU.');
+            setSkuError('Enter a SKU.');
             return;
         }
         if (!name) {
-            setError('Enter a product name.');
+            setNameError('Enter a product name.');
             return;
         }
         if (images.length === 0) {
@@ -166,9 +172,9 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
             setIsSaved(true);
         } catch (error) {
             if (error instanceof Error) {
-                setError(error.message);
+                setServerError(error.message);
             } else {
-                setError('Could not save the product.');
+                setServerError('Could not save the product.');
             }
         } finally {
             setIsLoading(false);
@@ -181,6 +187,7 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                 <h1>Add Product</h1>
                 <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true"/>Back</Link>
             </header>
+            <Toast message={serverError} onClose={() => setServerError('')}/>
             <form className={styles.panel} onSubmit={handleSubmit}>
                 {!apiCategories?.length && (
                     <p>{apiCategories ? 'No active categories found.' : 'Could not load categories.'}</p>
@@ -230,7 +237,10 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                         {imageError && <p role="alert" className={styles.error}>{imageError}</p>}
                     </div>
                     <div className={styles.row}>
-                        <label>Product name <input name="name" required maxLength={150}/></label>
+                        <div>
+                            <label>Product name <input name="name" required maxLength={150}/></label>
+                            {nameError && <p role="alert" className={styles.error}>{nameError}</p>}
+                        </div>
                         <label>Category
                             <select name="category" required defaultValue="">
                                 <option value="">Select a category</option>
@@ -254,7 +264,10 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                     </div>
                     <div className={styles.row}>
                         <label>Price (LKR) <input name="price" type="number" min="0" step="0.01" required/></label>
-                        <label>SKU <input name="sku" required maxLength={50}/></label>
+                        <div>
+                            <label>SKU <input name="sku" required maxLength={50}/></label>
+                            {skuError && <p role="alert" className={styles.error}>{skuError}</p>}
+                        </div>
                     </div>
 
 
@@ -264,7 +277,6 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                         <button type="submit" disabled={isLoading}>{isLoading ? 'Saving…' : 'Save product'}</button>
                     </div>
                 </fieldset>
-                {error && <p role="alert" className={styles.error}>{error}</p>}
                 {savedStockItemId !== null && !isLoading && (
                     <p>The product was saved, but its images were not. Click Save product again to retry the images.</p>
                 )}
