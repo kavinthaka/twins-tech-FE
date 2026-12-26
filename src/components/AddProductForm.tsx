@@ -3,19 +3,15 @@
 import {useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {ArrowLeft, ImagePlus} from 'lucide-react';
-import {categories as localCategories} from '@/lib/categories';
-import {useCreateProductMutation} from '@/api/productsApi';
+import {createStockItem, saveImageKeys} from '@/api/stockItemApi';
 import styles from '@/styles/components/AddProductForm.module.css';
-import SpecificationTable from "@/components/SpecificationTable";
+import SpecificationTable, {type SpecificationGroup} from "@/components/SpecificationTable";
+import {getUploadUrls, uploadFile, type ImageTicket} from "@/api/imageUploadApi";
 
-const imageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const maxImageBytes = 2 * 1024 * 1024;
 const maxImages = 5;
 const maxTotalImageBytes = 3 * 1024 * 1024;
-const localBrands = [
-    'AMD', 'Apple', 'Corsair', 'Dell', 'G.Skill', 'Gigabyte',
-    'Kingston', 'Lenovo', 'NVIDIA', 'Samsung', 'Seagate', 'Western Digital',
-];
 
 function readImage(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -26,22 +22,36 @@ function readImage(file: File): Promise<string> {
     });
 }
 
+// Convert the specification table into one { name: value } object for the Java Map.
+function readSpecifications(text: string) {
+    const groups: SpecificationGroup[] = JSON.parse(text);
+    const specifications: Record<string, string> = {};
+
+    for (const group of groups) {
+        for (const [name, value] of group.rows) {
+            specifications[name] = value;
+        }
+    }
+    return specifications;
+}
+
 type ProductFormProps = {
-    apiCategories: {slug: string; label: string}[] | null;
-    apiBrands: string[] | null;
+    apiCategories: { id: number; label: string }[] | null;
+    apiBrands: { id: number; name: string }[] | null;
 };
 
 export default function AddProductForm({apiCategories, apiBrands}: ProductFormProps) {
-    // Keep the form usable while the Spring Boot database is empty.
-    const categories = apiCategories?.length ? apiCategories : localCategories;
-    const brands = apiBrands?.length ? apiBrands : localBrands;
-    const [createProduct, {isLoading}] = useCreateProductMutation();
+    const categories = apiCategories ?? [];
+    const brands = apiBrands ?? [];
+    const [isLoading, setIsLoading] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
-    const [images, setImages] = useState<{name: string; src: string; size: number}[]>([]);
+    const [images, setImages] = useState<{ name: string; src: string; size: number, file: File }[]>([]);
     const [imageError, setImageError] = useState('');
     const [isReading, setIsReading] = useState(false);
     const [error, setError] = useState('');
-    const [savedId, setSavedId] = useState<number>();
+    const [isSaved, setIsSaved] = useState(false);
+    // Set when the stock item was saved but its images failed.
+    const [savedStockItemId, setSavedStockItemId] = useState<number | null>(null);
 
     async function selectImages(files: FileList) {
         if (isLoading || isReading || files.length === 0) return;
@@ -51,7 +61,7 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
             return;
         }
         if (selected.some((file) => !imageTypes.includes(file.type) || file.size === 0 || file.size > maxImageBytes)) {
-            setImageError('Choose JPEG, PNG, WebP, GIF, or AVIF images up to 2 MB each.');
+            setImageError('Choose JPEG, PNG, or WebP images up to 2 MB each.');
             return;
         }
         const totalBytes = [...images, ...selected].reduce((total, image) => total + image.size, 0);
@@ -68,6 +78,7 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                 name: file.name,
                 size: file.size,
                 src: await readImage(file),
+                file: file,
             })));
             setImages((current) => [...current, ...added]);
         } catch {
@@ -82,12 +93,17 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
         if (isReading || isLoading) return;
         const form = event.currentTarget;
         const data = new FormData(form);
+        const sku = String(data.get('sku')).trim();
         const name = String(data.get('name')).trim();
         const brand = String(data.get('brand')).trim();
         const stock = String(data.get('stock'));
         setError('');
-        setSavedId(undefined);
+        setIsSaved(false);
 
+        if (!sku) {
+            setError('Enter a SKU.');
+            return;
+        }
         if (!name) {
             setError('Enter a product name.');
             return;
@@ -97,22 +113,65 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
             return;
         }
 
+        setIsLoading(true);
         try {
-            const saved = await createProduct({
-                name,
-                description: String(data.get('description')).trim(),
-                category: String(data.get('category')),
-                brand: brand || undefined,
-                price: Number(data.get('price')),
-                qty: stock === '' ? undefined : Number(stock),
-                imageUrls: images.map((image) => image.src),
-            }).unwrap();
+
+            let stockItemId = savedStockItemId;
+
+            if (stockItemId === null) {
+                // Brand is optional, so send null when nothing is selected.
+                let brandId = null;
+                if (brand !== '') {
+                    brandId = Number(brand);
+                }
+
+                const savedItem = await createStockItem({
+                    sku: sku,
+                    name: name,
+                    description: String(data.get('description')).trim(),
+                    categoryId: Number(data.get('category')),
+                    brandId: brandId,
+                    price: Number(data.get('price')),
+                    qty: Number(stock),
+                    imageKeys: [], // saved in part 4
+                    specifications: readSpecifications(String(data.get('specifications'))),
+                });
+
+                stockItemId = savedItem.id;
+                setSavedStockItemId(stockItemId);
+            }
+
+            // 1. Get one ticket per image.
+            const files = images.map((image) => image.file);
+            const tickets: ImageTicket[] = await getUploadUrls(stockItemId, files);
+
+            // 2. Stop if a ticket is missing.
+            if (tickets.length !== files.length) {
+                throw new Error('The number of tickets does not match the images.');
+            }
+
+            // 3. Upload the images one by one and keep their keys.
+            const imageKeys: string[] = [];
+            for (let i = 0; i < files.length; i++) {
+                await uploadFile(tickets[i].uploadUrl, files[i]);
+                imageKeys.push(tickets[i].imageKey);
+            }
+
+            // 4. Save the keys on the stock item.
+            await saveImageKeys(stockItemId, imageKeys);
+
             form.reset();
             setImages([]);
-            setImageError('');
-            setSavedId(saved.id);
-        } catch {
-            setError('Could not save the product. Check your connection and try again.');
+            setSavedStockItemId(null);
+            setIsSaved(true);
+        } catch (error) {
+            if (error instanceof Error) {
+                setError(error.message);
+            } else {
+                setError('Could not save the product.');
+            }
+        } finally {
+            setIsLoading(false);
         }
     }
 
@@ -124,12 +183,11 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
             </header>
             <form className={styles.panel} onSubmit={handleSubmit}>
                 {!apiCategories?.length && (
-                    <p>{apiCategories ? 'No active categories found.' : 'Could not load categories.'} Using local categories.</p>
+                    <p>{apiCategories ? 'No active categories found.' : 'Could not load categories.'}</p>
                 )}
                 {!apiBrands?.length && (
-                    <p>{apiBrands ? 'No brands found.' : 'Could not load brands.'} Using local brands.</p>
+                    <p>{apiBrands ? 'No brands found.' : 'Could not load brands.'}</p>
                 )}
-                {!process.env.NEXT_PUBLIC_API_BASE_URL && <p>Products are saved in this browser only.</p>}
                 <fieldset disabled={isLoading || isReading} className={styles.fields}>
                     <div className={styles.imagePanel}
                          onDragOver={(event) => event.preventDefault()}
@@ -148,21 +206,23 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                                 onClick={() => fileInput.current?.click()}>
                             {isReading ? 'Reading images…' : 'Select files'}
                         </button>
-                        <p className={styles.imageHint}>JPEG, PNG, WebP, GIF, or AVIF · 2 MB each, 3 MB total</p>
+                        <p className={styles.imageHint}>JPEG, PNG, or WebP · 2 MB each, 3 MB total</p>
                         <p className={styles.imageHint} role="status">{images.length} of {maxImages} images selected</p>
                         {images.length > 0 && (
                             <ul className={styles.imageList}>
                                 {images.map((image, index) => (
                                     <li className={styles.fileDetails} key={index}>
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                                        <img className={styles.preview} src={image.src} alt={`Product image ${index + 1}`}/>
+                                        <img className={styles.preview} src={image.src}
+                                             alt={`Product image ${index + 1}`}/>
                                         <span>{image.name}</span>
                                         <button className={styles.imageButton} type="button"
                                                 aria-label={`Remove image ${index + 1}, ${image.name}`}
                                                 onClick={() => {
                                                     setImages((current) => current.filter((_, position) => position !== index));
                                                     setImageError('');
-                                                }}>Remove</button>
+                                                }}>Remove
+                                        </button>
                                     </li>
                                 ))}
                             </ul>
@@ -174,7 +234,9 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                         <label>Category
                             <select name="category" required defaultValue="">
                                 <option value="">Select a category</option>
-                                {categories.map(({slug, label}) => <option key={slug}>{label}</option>)}
+                                {categories.map((category) => (
+                                    <option key={category.id} value={category.id}>{category.label}</option>
+                                ))}
                             </select>
                         </label>
                     </div>
@@ -184,25 +246,30 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
                         <label>Brand
                             <select name="brand" defaultValue="">
                                 <option value="">Select a brand</option>
-                                {brands.map((brand) => <option key={brand}>{brand}</option>)}
+                                {brands.map((brand) => (
+                                    <option key={brand.id} value={brand.id}>{brand.name}</option>
+                                ))}
                             </select>
                         </label>
                     </div>
                     <div className={styles.row}>
                         <label>Price (LKR) <input name="price" type="number" min="0" step="0.01" required/></label>
+                        <label>SKU <input name="sku" required maxLength={50}/></label>
                     </div>
 
 
-                    <SpecificationTable />
+                    <SpecificationTable/>
 
                     <div className={styles.actions}>
-                        <button type="submit">{isLoading ? 'Saving…' : 'Save product'}</button>
+                        <button type="submit" disabled={isLoading}>{isLoading ? 'Saving…' : 'Save product'}</button>
                     </div>
                 </fieldset>
                 {error && <p role="alert" className={styles.error}>{error}</p>}
+                {savedStockItemId !== null && !isLoading && (
+                    <p>The product was saved, but its images were not. Click Save product again to retry the images.</p>
+                )}
                 <div role="status">
-                    {savedId !== undefined &&
-                        <p>Product saved. <Link href={`/products/${savedId}`}>View product</Link></p>}
+                    {isSaved && <p>Product saved.</p>}
                 </div>
             </form>
         </section>

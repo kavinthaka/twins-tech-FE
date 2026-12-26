@@ -1,10 +1,11 @@
 type Category = {
+    id: number;
     name: string;
-    slug: string;
     active: boolean;
 };
 
 type Brand = {
+    id: number;
     name: string;
 };
 
@@ -34,7 +35,7 @@ export async function getCategories() {
     if (!categories) return null;
 
     return categories.filter(category => category.active).map(category => ({
-        slug: category.slug,
+        id: category.id,
         label: category.name,
     }));
 }
@@ -43,5 +44,5 @@ export async function getBrands() {
     const brands: Brand[] | null = await loadOptions('/brands');
     if (!brands) return null;
 
-    return brands.map(brand => brand.name);
+    return brands;
 }
