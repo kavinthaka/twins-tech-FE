@@ -1,0 +1,146 @@
+.footer {
+    background: #161b22;
+    color: #aab1bd;
+    font-family: 'Outfit', system-ui, sans-serif;
+    margin-top: 80px;
+    border-top: 1px solid #21262d;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#7b5cff,#9d7bff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.name {
+    color: #e6e9ef;
+    font-size: 30px;
+    margin: 0;
+}
+
+.contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.contact {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.address {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+
+.pin {
+    margin-top: 4px;
+}
+
+.heading {
+    color: #e6e9ef;
+    font-size: 22px;
+    margin-bottom: 28px;
+}
+
+.links {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: clamp(24px, 5vw, 80px);
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 80px 24px;
+    border-inline: 1px solid #21262d;
+}
+
+.bottom {
+    container-type: inline-size;
+    margin-inline: clamp(16px, 1.6vw, 32px);
+    border-top: 1px solid #21262d;
+    padding-inline: clamp(8px, 4vw, 80px);
+}
+
+.bottomRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-block: 24px;
+}
+
+.copyright {
+    font-family: ui-monospace, monospace;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.payments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 14px;
+}
+
+.wordmark {
+    position: relative;
+    overflow: hidden;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(185 164 255 / 32%);
+    font-family: Arial, sans-serif;
+    font-weight: 700;
+    font-size: 15vw;
+    font-size: 16.4cqi;
+    line-height: 0.83;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.wordmarkInner {
+    position: absolute;
+    inset: 0;
+    transform: translateY(0.015em) scale(0.98, 0.92);
+    transform-origin: center top;
+    -webkit-text-stroke-color: rgb(185 164 255 / 16%);
+}
+
+@media (max-width: 800px) {
+    .main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding-block: 48px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main {
+        grid-template-columns: 1fr;
+    }
+}
+
+.contacts svg {
+    color: #7b5cff;
+}

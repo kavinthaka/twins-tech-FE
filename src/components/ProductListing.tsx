@@ -1,5 +1,6 @@
 'use client';
 
+import styles from '@/styles/components/ProductListing.module.css';
 import {useRef, useState} from 'react';
 
 import FilterPanel from '@/components/FilterPanel';
@@ -24,43 +25,26 @@ export default function ProductListing({products, onAddToCart}: ProductListingPr
     const currentPage = Math.min(page, Math.max(1, totalPages));
     const start = (currentPage - 1) * pageSize;
     const end = Math.min(start + pageSize, products.length);
-    const columns = view === 'list' ? 1 : Number(view.slice(-1));
 
     return (
-        <div
-            style={{
-                background: '#161b22',
-                minHeight: '100vh',
-                padding: '24px',
-            }}
-        >
-            <div
-                style={{
-                    display: 'flex',
-                    gap: '24px',
-                }}
-            >
+        <div className={styles.listing}>
+            <div className={styles.layout}>
                 <FilterPanel/>
 
-                <div style={{flex: 1}}>
+                <div className={styles.results}>
                     <ProductToolbar
                         view={view}
                         setView={setView}
                     />
 
-                    <p ref={resultsSummary} tabIndex={-1} aria-live="polite" style={{color: '#aab1bd', scrollMarginTop: 188}}>
+                    <p ref={resultsSummary} tabIndex={-1} aria-live="polite" className={styles.summary}>
                         {products.length > 0
                             ? `Showing ${start + 1}–${end} of ${products.length} products`
                             : 'No products to show.'}
                     </p>
 
                     <div
-                        style={{
-                            display: 'grid',
-                            gap: '24px',
-                            gridTemplateColumns:
-                                `repeat(${columns}, minmax(0, 1fr))`,
-                        }}
+                        className={styles.grid} data-view={view}
                     >
                         {products.slice(start, end).map((product) => (
                             <ProductCard
@@ -72,7 +56,7 @@ export default function ProductListing({products, onAddToCart}: ProductListingPr
                     </div>
 
                     {totalPages > 0 && (
-                        <div style={{marginTop: 40}}>
+                        <div className={styles.pagination}>
                             <Pagination
                                 page={currentPage}
                                 totalPages={totalPages}

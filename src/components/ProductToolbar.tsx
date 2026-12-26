@@ -1,5 +1,6 @@
 'use client';
 
+import styles from '@/styles/components/ProductToolbar.module.css';
 import {
     Grid2X2,
     Grid3X3,
@@ -16,22 +17,8 @@ export default function ProductToolbar({
                                            setView,
                                        }: Props) {
     return (
-        <div
-            style={{
-                background: '#161b22',
-                border: '1px solid #21262d',
-                padding: '20px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: '24px',
-            }}
-        >
-            <div
-                style={{
-                    display: 'flex',
-                    gap: '16px',
-                }}
-            >
+        <div className={styles.toolbar}>
+            <div className={styles.sorting}>
                 <select>
                     <option>Ascending Order</option>
                     <option>Descending Order</option>
@@ -44,12 +31,7 @@ export default function ProductToolbar({
                 </select>
             </div>
 
-            <div
-                style={{
-                    display: 'flex',
-                    gap: '10px',
-                }}
-            >
+            <div className={styles.views}>
                 <button onClick={() => setView('grid2')}>
                     <Grid2X2/>
                 </button>

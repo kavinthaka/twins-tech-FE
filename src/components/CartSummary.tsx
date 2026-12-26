@@ -1,5 +1,6 @@
 'use client';
 
+import styles from '@/styles/components/CartSummary.module.css';
 import type {CartItem} from '@/types';
 
 export function CartSummary({
@@ -16,13 +17,13 @@ export function CartSummary({
     if (items.length === 0) return <p>Your cart is empty.</p>;
 
     return (
-        <div style={{border: '1px solid #e5e5e5', borderRadius: 8, padding: 16}}>
-            <h3 style={{marginTop: 0}}>Cart</h3>
-            <ul style={{listStyle: 'none', padding: 0}}>
+        <div className={styles.cart}>
+            <h3 className={styles.title}>Cart</h3>
+            <ul className={styles.items}>
                 {items.map((i) => (
                     <li
                         key={i.product.id}
-                        style={{display: 'flex', justifyContent: 'space-between', marginBottom: 8}}
+                        className={styles.item}
                     >
             <span>
               {i.product.name} × {i.quantity}
@@ -35,7 +36,7 @@ export function CartSummary({
                 ))}
             </ul>
             <strong>Total: ${total.toFixed(2)}</strong>
-            <div style={{marginTop: 12}}>
+            <div className={styles.total}>
                 <button onClick={onClear}>Clear cart</button>
             </div>
         </div>
