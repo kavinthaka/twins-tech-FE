@@ -8,6 +8,7 @@ import styles from '@/styles/components/AddProductForm.module.css';
 import SpecificationTable, {type SpecificationGroup} from "@/components/SpecificationTable";
 import {getUploadUrls, uploadFile, type ImageTicket} from "@/api/imageUploadApi";
 import Toast from "@/components/Toast";
+import {mockBrands, mockCategories} from '@/lib/mockData';
 
 const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
 const maxImageBytes = 2 * 1024 * 1024;
@@ -42,8 +43,17 @@ type ProductFormProps = {
 };
 
 export default function AddProductForm({apiCategories, apiBrands}: ProductFormProps) {
-    const categories = apiCategories ?? [];
-    const brands = apiBrands ?? [];
+    // For now, use mock options when the API fails or returns an empty list.
+    let categories = mockCategories;
+    if (apiCategories !== null && apiCategories.length > 0) {
+        categories = apiCategories;
+    }
+
+    let brands = mockBrands;
+    if (apiBrands !== null && apiBrands.length > 0) {
+        brands = apiBrands;
+    }
+
     const [isLoading, setIsLoading] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
     const [images, setImages] = useState<{ name: string; src: string; size: number, file: File }[]>([]);

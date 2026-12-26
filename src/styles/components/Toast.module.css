@@ -1,6 +1,6 @@
 .toast {
     position: fixed;
-    top: 20px;
+    bottom: 20px;
     right: 20px;
     z-index: 1000; /* above the header and sidebar */
     box-sizing: border-box;

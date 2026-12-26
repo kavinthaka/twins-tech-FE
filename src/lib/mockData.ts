@@ -149,3 +149,20 @@ const productsByCategory: Record<string, Omit<Product, 'category'>[]> = {
 export const mockProducts: Product[] = Object.entries(productsByCategory).flatMap(
     ([category, products]) => products.map((product) => ({ ...product, category })),
 );
+
+// Sample options for the Add Product form, used when the API returns nothing.
+export const mockCategories: { id: number; label: string }[] = [
+    {id: 1, label: 'Ram'},
+    {id: 2, label: 'Graphic Cards'},
+    {id: 3, label: 'Laptops'},
+    {id: 4, label: 'Hard Disks'},
+];
+
+export const mockBrands: { id: number; name: string }[] = [
+    {id: 1, name: 'Corsair'},
+    {id: 2, name: 'Kingston'},
+    {id: 3, name: 'NVIDIA'},
+    {id: 4, name: 'AMD'},
+    {id: 5, name: 'Dell'},
+    {id: 6, name: 'Samsung'},
+];
