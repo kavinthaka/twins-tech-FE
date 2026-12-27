@@ -1,0 +1,57 @@
+.page {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+    color: #e6e9ef;
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.heading h1 {
+    margin: 0;
+    font-size: clamp(24px, 4vw, 32px);
+}
+
+.addButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #7b5cff, #9d7bff);
+    color: #0d1117;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    background: #0d1117;
+    list-style: none;
+}
+
+.list li {
+    padding: 14px 16px;
+    overflow-wrap: anywhere;
+}
+
+.list li + li {
+    border-top: 1px solid #21262d;
+}
+
+.page :focus-visible {
+    outline: 2px solid #b9a4ff;
+    outline-offset: 2px;
+}

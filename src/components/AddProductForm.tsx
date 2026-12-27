@@ -195,7 +195,8 @@ export default function AddProductForm({apiCategories, apiBrands}: ProductFormPr
         <section className={styles.page}>
             <header className={styles.heading}>
                 <h1>Add Product</h1>
-                <Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true"/>Back</Link>
+                {/*<Link href="/" className={styles.back}><ArrowLeft size={16} aria-hidden="true"/>Back</Link>*/}
+                <Link href="/admin/products" className={styles.back}>Back</Link>
             </header>
             <Toast message={serverError} onClose={() => setServerError('')}/>
             <form className={styles.panel} onSubmit={handleSubmit}>
