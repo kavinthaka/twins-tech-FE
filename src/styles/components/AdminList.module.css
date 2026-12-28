@@ -43,7 +43,11 @@
 }
 
 .list li {
-    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 16px;
     overflow-wrap: anywhere;
 }
 
@@ -54,4 +58,23 @@
 .page :focus-visible {
     outline: 2px solid #b9a4ff;
     outline-offset: 2px;
+}
+
+.rowActions {
+    display: flex;
+    gap: 4px;
+}
+
+.iconButton {
+    display: inline-flex;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #b9a4ff;
+    cursor: pointer;
+}
+
+.iconButton:hover {
+    background: rgba(123, 92, 255, .14);
 }
