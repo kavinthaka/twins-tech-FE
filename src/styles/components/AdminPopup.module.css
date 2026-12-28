@@ -1,0 +1,75 @@
+.popup {
+    box-sizing: border-box;
+    width: min(440px, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid #21262d;
+    border-radius: 12px;
+    background: #161b22;
+    color: #e6e9ef;
+}
+
+.popup::backdrop {
+    background: rgba(0, 0, 0, .65);
+}
+
+.popup h2 {
+    margin: 0 0 20px;
+    font-size: 22px;
+}
+
+.field {
+    display: grid;
+    gap: 8px;
+    color: #aab1bd;
+    font-size: 14px;
+}
+
+.field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #21262d;
+    border-radius: 8px;
+    background: #0d1117;
+    color: #e6e9ef;
+    font: inherit;
+}
+
+.error {
+    margin: 8px 0 0;
+    color: #fca5a5;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.saveButton,
+.cancelButton {
+    padding: 10px 16px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.saveButton {
+    border: 0;
+    background: linear-gradient(135deg, #7b5cff, #9d7bff);
+    color: #0d1117;
+}
+
+.cancelButton {
+    border: 1px solid #21262d;
+    background: #0d1117;
+    color: #e6e9ef;
+}
+
+.popup :focus-visible {
+    outline: 2px solid #b9a4ff;
+    outline-offset: 2px;
+}
