@@ -46,6 +46,10 @@ export default function BrandList() {
             </header>
 
             <ul className={styles.list}>
+                <li className={styles.listHeader}>
+                    <span>Brand name</span>
+                    <span>Actions</span>
+                </li>
                 {brands.map((brand) => (
                     <li key={brand}>
                         <span>{brand}</span>

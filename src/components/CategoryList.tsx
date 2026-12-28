@@ -46,6 +46,10 @@ export default function CategoryList() {
             </header>
 
             <ul className={styles.list}>
+                <li className={styles.listHeader}>
+                    <span>Category name</span>
+                    <span>Actions</span>
+                </li>
                 {categories.map((category) => (
                     <li key={category}>
                         <span>{category}</span>
