@@ -3,18 +3,29 @@
 import {useEffect, useRef, useState} from 'react';
 import type {FormEvent} from 'react';
 import styles from '@/styles/components/AdminPopup.module.css';
+import {CategoryFormValues, findCategoryError, toCategoryInput} from "@/lib/categoryForm";
+import {Category, CategoryInput} from "@/api/categoryApi";
+import CategoryFields from "@/components/CategoryFields";
 
 type EditCategoryPopupProps = {
-    categories: string[];
-    currentName: string;
-    onSave: (name: string) => void;
+    category: Category;
+    parentOptions: Category[];
+    onSave: (input: CategoryInput) => Promise<void>;
     onClose: () => void;
 };
 
-export default function EditCategoryPopup({categories, currentName, onSave, onClose}: EditCategoryPopupProps) {
-    const [name, setName] = useState(currentName);
+export default function EditCategoryPopup({category, parentOptions, onSave, onClose}: EditCategoryPopupProps) {
+    const [values, setValues] = useState<CategoryFormValues>({
+        name: category.name,
+        slug: category.slug,
+        parentId: category.parentId === null ? '' : String(category.parentId),
+        displayOrder: String(category.displayOrder),
+        active: category.active,
+    });
+    const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState('');
     const popupRef = useRef<HTMLDialogElement>(null);
+
 
     // Open the pop-up as soon as it appears on the page.
     useEffect(() => {
@@ -31,25 +42,26 @@ export default function EditCategoryPopup({categories, currentName, onSave, onCl
         onClose();
     }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const newName = name.trim();
 
-        if (newName === '') {
-            setError('Enter a category name.');
+        const formError = findCategoryError(values);
+        if (formError !== '') {
+            setError(formError);
             return;
         }
 
-        // Compare with the other names, not with the one being edited.
-        const otherCategories = categories.filter((category) => category !== currentName);
-        const alreadyExists = otherCategories.some((category) => category.toLowerCase() === newName.toLowerCase());
-        if (alreadyExists) {
-            setError('This category already exists.');
-            return;
+        setError('');
+        setIsSaving(true);
+        try {
+            await onSave(toCategoryInput(values));
+            closePopup();
+        } catch (error) {
+            // Keep the pop-up open and show the reason.
+            setError(error instanceof Error ? error.message : 'Could not save the category.');
+        } finally {
+            setIsSaving(false);
         }
-
-        onSave(newName);
-        closePopup();
     }
 
     return (
@@ -57,22 +69,14 @@ export default function EditCategoryPopup({categories, currentName, onSave, onCl
         <dialog ref={popupRef} className={styles.popup} aria-labelledby="popup-title" onClose={onClose}>
             <form onSubmit={handleSubmit}>
                 <h2 id="popup-title">Edit category</h2>
-
-                <label className={styles.field}>
-                    Category name
-                    <input
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        maxLength={50}
-                    />
-                </label>
+                <CategoryFields values={values} parentOptions={parentOptions} onChange={setValues}/>
                 {error && <p className={styles.error} role="alert">{error}</p>}
 
                 <div className={styles.actions}>
                     <button type="button" className={styles.cancelButton} onClick={closePopup}>
                         Cancel
                     </button>
-                    <button type="submit" className={styles.saveButton}>
+                    <button type="submit" className={styles.saveButton} disabled={isSaving}>
                         Save changes
                     </button>
                 </div>
