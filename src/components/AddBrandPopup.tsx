@@ -5,15 +5,15 @@ import type {FormEvent} from 'react';
 import styles from '@/styles/components/AdminPopup.module.css';
 
 type AddBrandPopupProps = {
-    brands: string[];
-    onAdd: (name: string) => void;
+    onAdd: (name: string) => Promise<void>;
     onClose: () => void;
 };
 
-export default function AddBrandPopup({brands, onAdd, onClose}: AddBrandPopupProps) {
+export default function AddBrandPopup({onAdd, onClose}: AddBrandPopupProps) {
     const [name, setName] = useState('');
     const [error, setError] = useState('');
     const popupRef = useRef<HTMLDialogElement>(null);
+    const [isSaving, setIsSaving] = useState(false);
 
     // Open the pop-up as soon as it appears on the page.
     useEffect(() => {
@@ -30,7 +30,7 @@ export default function AddBrandPopup({brands, onAdd, onClose}: AddBrandPopupPro
         onClose();
     }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const newName = name.trim();
 
@@ -39,15 +39,17 @@ export default function AddBrandPopup({brands, onAdd, onClose}: AddBrandPopupPro
             return;
         }
 
-        // Capital letters are ignored when comparing names.
-        const alreadyExists = brands.some((brand) => brand.toLowerCase() === newName.toLowerCase());
-        if (alreadyExists) {
-            setError('This brand already exists.');
-            return;
+        setError('');
+        setIsSaving(true);
+        try {
+            await onAdd(newName);
+            closePopup();
+        } catch (error) {
+            // Keep the pop-up open and show the reason.
+            setError(error instanceof Error ? error.message : 'Could not add the brand.');
+        } finally {
+            setIsSaving(false);
         }
-
-        onAdd(newName);
-        closePopup();
     }
 
     return (
@@ -70,7 +72,7 @@ export default function AddBrandPopup({brands, onAdd, onClose}: AddBrandPopupPro
                     <button type="button" className={styles.cancelButton} onClick={closePopup}>
                         Cancel
                     </button>
-                    <button type="submit" className={styles.saveButton}>
+                    <button type="submit" className={styles.saveButton} disabled={isSaving}>
                         Add brand
                     </button>
                 </div>

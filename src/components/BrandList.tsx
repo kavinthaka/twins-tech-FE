@@ -1,38 +1,41 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Pencil, Plus, Trash2} from 'lucide-react';
 import AddBrandPopup from '@/components/AddBrandPopup';
 import DeletePopup from '@/components/DeletePopup';
 import EditBrandPopup from '@/components/EditBrandPopup';
-import {mockBrands} from '@/lib/mockData';
 import styles from '@/styles/components/AdminList.module.css';
+import {Brand, createBrand, deleteBrand, loadBrands, updateBrand} from "@/api/brandApi";
 
 export default function BrandList() {
-    // Sample names, used until the backend is connected.
-    const [brands, setBrands] = useState(mockBrands.map((brand) => brand.name));
+    const [brands, setBrands] = useState<Brand[]>([]);
+    const [loadError, setLoadError] = useState('');
     const [isPopupOpen, setIsPopupOpen] = useState(false);
-    // The brand being edited or deleted. Empty text means none.
-    const [editingBrand, setEditingBrand] = useState('');
-    const [deletingBrand, setDeletingBrand] = useState('');
+    const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
+    const [deletingBrand, setDeletingBrand] = useState<Brand | null>(null);
 
-    function addBrand(name: string) {
-        setBrands([...brands, name]);
+    useEffect(() => {
+        loadBrands()
+            .then(setBrands)
+            .catch(() => setLoadError('Could not load brands.'));
+    }, []);
+
+    async function addBrand(name: string) {
+        const newBrand = await createBrand(name);
+        setBrands([...brands, newBrand]);
     }
 
-    function renameBrand(newName: string) {
-        const updatedBrands = brands.map((brand) => {
-            if (brand === editingBrand) {
-                return newName;
-            }
-            return brand;
-        });
-        setBrands(updatedBrands);
+    async function renameBrand(newName: string) {
+        if (editingBrand === null) return;
+        const savedBrand = await updateBrand(editingBrand.id, newName);
+        setBrands(brands.map((brand) => (brand.id === savedBrand.id ? savedBrand : brand)));
     }
 
-    function deleteBrand() {
-        const remainingBrands = brands.filter((brand) => brand !== deletingBrand);
-        setBrands(remainingBrands);
+    async function removeBrand() {
+        if (deletingBrand === null) return;
+        await deleteBrand(deletingBrand.id);
+        setBrands(brands.filter((brand) => brand.id !== deletingBrand.id));
     }
 
     return (
@@ -44,16 +47,21 @@ export default function BrandList() {
                     Add brand
                 </button>
             </header>
+            {loadError && <p role="alert">{loadError}</p>}
 
             <ul className={styles.list}>
+                <li className={styles.listHeader}>
+                    <span>Brand name</span>
+                    <span>Actions</span>
+                </li>
                 {brands.map((brand) => (
-                    <li key={brand}>
-                        <span>{brand}</span>
+                    <li key={brand.id}>
+                        <span>{brand.name}</span>
                         <div className={styles.rowActions}>
                             <button
                                 type="button"
                                 className={styles.iconButton}
-                                aria-label={`Edit ${brand}`}
+                                aria-label={`Edit ${brand.name}`}
                                 onClick={() => setEditingBrand(brand)}
                             >
                                 <Pencil size={18} aria-hidden="true"/>
@@ -61,7 +69,7 @@ export default function BrandList() {
                             <button
                                 type="button"
                                 className={styles.iconButton}
-                                aria-label={`Delete ${brand}`}
+                                aria-label={`Delete ${brand.name}`}
                                 onClick={() => setDeletingBrand(brand)}
                             >
                                 <Trash2 size={18} aria-hidden="true"/>
@@ -73,27 +81,25 @@ export default function BrandList() {
 
             {isPopupOpen && (
                 <AddBrandPopup
-                    brands={brands}
                     onAdd={addBrand}
                     onClose={() => setIsPopupOpen(false)}
                 />
             )}
 
-            {editingBrand !== '' && (
+            {editingBrand !== null && (
                 <EditBrandPopup
-                    brands={brands}
-                    currentName={editingBrand}
+                    currentName={editingBrand.name}
                     onSave={renameBrand}
-                    onClose={() => setEditingBrand('')}
+                    onClose={() => setEditingBrand(null)}
                 />
             )}
 
-            {deletingBrand !== '' && (
+            {deletingBrand !== null && (
                 <DeletePopup
                     itemType="brand"
-                    name={deletingBrand}
-                    onDelete={deleteBrand}
-                    onClose={() => setDeletingBrand('')}
+                    name={deletingBrand.name}
+                    onDelete={removeBrand}
+                    onClose={() => setDeletingBrand(null)}
                 />
             )}
         </section>

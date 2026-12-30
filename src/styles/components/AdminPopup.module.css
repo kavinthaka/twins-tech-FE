@@ -24,7 +24,8 @@
     font-size: 14px;
 }
 
-.field input {
+.field input,
+.field select {
     box-sizing: border-box;
     width: 100%;
     min-height: 42px;
@@ -34,6 +35,27 @@
     background: #0d1117;
     color: #e6e9ef;
     font: inherit;
+    color-scheme: dark;
+}
+
+.fields {
+    display: grid;
+    gap: 16px;
+}
+
+.checkboxField {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #aab1bd;
+    font-size: 14px;
+}
+
+.checkboxField input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #7b5cff;
 }
 
 .error {
