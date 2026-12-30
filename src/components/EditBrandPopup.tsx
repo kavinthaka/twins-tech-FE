@@ -5,17 +5,16 @@ import type {FormEvent} from 'react';
 import styles from '@/styles/components/AdminPopup.module.css';
 
 type EditBrandPopupProps = {
-    brands: string[];
     currentName: string;
-    onSave: (name: string) => void;
+    onSave: (name: string) => Promise<void>;
     onClose: () => void;
 };
 
-export default function EditBrandPopup({brands, currentName, onSave, onClose}: EditBrandPopupProps) {
+export default function EditBrandPopup({currentName, onSave, onClose}: EditBrandPopupProps) {
     const [name, setName] = useState(currentName);
     const [error, setError] = useState('');
     const popupRef = useRef<HTMLDialogElement>(null);
-
+    const [isSaving, setIsSaving] = useState(false);
     // Open the pop-up as soon as it appears on the page.
     useEffect(() => {
         const popup = popupRef.current;
@@ -31,7 +30,7 @@ export default function EditBrandPopup({brands, currentName, onSave, onClose}: E
         onClose();
     }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const newName = name.trim();
 
@@ -40,16 +39,17 @@ export default function EditBrandPopup({brands, currentName, onSave, onClose}: E
             return;
         }
 
-        // Compare with the other names, not with the one being edited.
-        const otherBrands = brands.filter((brand) => brand !== currentName);
-        const alreadyExists = otherBrands.some((brand) => brand.toLowerCase() === newName.toLowerCase());
-        if (alreadyExists) {
-            setError('This brand already exists.');
-            return;
+        setError('');
+        setIsSaving(true);
+        try {
+            await onSave(newName);
+            closePopup();
+        } catch (error) {
+            // Keep the pop-up open and show the reason.
+            setError(error instanceof Error ? error.message : 'Could not save the brand.');
+        } finally {
+            setIsSaving(false);
         }
-
-        onSave(newName);
-        closePopup();
     }
 
     return (
@@ -72,7 +72,7 @@ export default function EditBrandPopup({brands, currentName, onSave, onClose}: E
                     <button type="button" className={styles.cancelButton} onClick={closePopup}>
                         Cancel
                     </button>
-                    <button type="submit" className={styles.saveButton}>
+                    <button type="submit" className={styles.saveButton} disabled={isSaving}>
                         Save changes
                     </button>
                 </div>
