@@ -7,6 +7,7 @@ import DeletePopup from '@/components/DeletePopup';
 import EditBrandPopup from '@/components/EditBrandPopup';
 import styles from '@/styles/components/AdminList.module.css';
 import {Brand, createBrand, deleteBrand, loadBrands, updateBrand} from "@/api/brandApi";
+import Toast from "@/components/Toast";
 
 export default function BrandList() {
     const [brands, setBrands] = useState<Brand[]>([]);
@@ -14,6 +15,7 @@ export default function BrandList() {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
     const [deletingBrand, setDeletingBrand] = useState<Brand | null>(null);
+    const [successMessage, setSuccessMessage] = useState('');
 
     useEffect(() => {
         loadBrands()
@@ -21,21 +23,30 @@ export default function BrandList() {
             .catch(() => setLoadError('Could not load brands.'));
     }, []);
 
+    useEffect(() => {
+        if (successMessage === '') return;
+        const timer = setTimeout(() => setSuccessMessage(''), 10000);
+        return () => clearTimeout(timer);
+    }, [successMessage]);
+
     async function addBrand(name: string) {
         const newBrand = await createBrand(name);
         setBrands([...brands, newBrand]);
+        setSuccessMessage(newBrand.name + ' was added.');
     }
 
     async function renameBrand(newName: string) {
         if (editingBrand === null) return;
         const savedBrand = await updateBrand(editingBrand.id, newName);
         setBrands(brands.map((brand) => (brand.id === savedBrand.id ? savedBrand : brand)));
+        setSuccessMessage(savedBrand.name + ' was updated.');
     }
 
     async function removeBrand() {
         if (deletingBrand === null) return;
         await deleteBrand(deletingBrand.id);
         setBrands(brands.filter((brand) => brand.id !== deletingBrand.id));
+        setSuccessMessage(deletingBrand.name + ' was deleted.');
     }
 
     return (
@@ -102,6 +113,7 @@ export default function BrandList() {
                     onClose={() => setDeletingBrand(null)}
                 />
             )}
+            <Toast message={successMessage} isSuccess={true} onClose={() => setSuccessMessage('')}/>
         </section>
     );
 }

@@ -46,6 +46,7 @@ export default function CategoryList() {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState<Category | null>(null);
     const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+    const [successMessage, setSuccessMessage] = useState('');
 
     useEffect(() => {
         loadCategories()
@@ -53,9 +54,16 @@ export default function CategoryList() {
             .catch(() => setLoadError('Could not load categories.'));
     }, []);
 
+    useEffect(() => {
+        if (successMessage === '') return;
+        const timer = setTimeout(() => setSuccessMessage(''), 10000);
+        return () => clearTimeout(timer);
+    }, [successMessage]);
+
     async function addCategory(input: CategoryInput) {
         const newCategory = await createCategory(input);
         setCategories(sortCategories([...categories, newCategory]));
+        setSuccessMessage(newCategory.name + ' was added.');
     }
 
     async function saveCategory(input: CategoryInput) {
@@ -68,12 +76,14 @@ export default function CategoryList() {
             return category;
         });
         setCategories(sortCategories(updatedCategories));
+        setSuccessMessage(savedCategory.name + ' was updated.');
     }
 
     async function removeCategory() {
         if (deletingCategory === null) return;
         await deleteCategory(deletingCategory.id);
         setCategories(categories.filter((category) => category.id !== deletingCategory.id));
+        setSuccessMessage(deletingCategory.name + ' was deleted.');
     }
 
     return (
