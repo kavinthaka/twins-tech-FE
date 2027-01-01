@@ -11,6 +11,24 @@ export type StockItemRequest = {
     specifications: Record<string, string>;
 };
 
+export type StockItem = {
+    id: number;
+    sku: string;
+    name: string;
+    description: string;
+    categoryId: number;
+    categoryName: string;
+    brandId: number | null;
+    brandName: string | null;
+    itemCondition: 'NEW' | 'USED';
+    price: number;
+    qty: number;
+    imageKeys: string[];
+    specifications: Record<string, string>;
+    active: boolean;
+    version: number;
+};
+
 // The saved stock item (only the field we need).
 export type SavedStockItem = {
     id: number;
@@ -65,4 +83,25 @@ export async function createStockItem(request: StockItemRequest) {
     // Spring Boot wraps the saved item inside data.
     const savedItem: SavedStockItem = result.data;
     return savedItem;
+}
+
+export async function loadStockItems() {
+    const response = await fetch(baseUrl + '/stock-items?page=0&size=100');
+    if (!response.ok) {
+        throw new Error('Could not load stock items.');
+    }
+    const result = await response.json();
+    const items: StockItem[] = result.data;
+    return items;
+}
+
+// GET /stock-items/{id}
+export async function loadStockItem(id: number) {
+    const response = await fetch(baseUrl + '/stock-items/' + id);
+    if (!response.ok) {
+        throw new Error('Could not load the stock item.');
+    }
+    const result = await response.json();
+    const item: StockItem = result.data;
+    return item;
 }

@@ -14,6 +14,7 @@ import {
     loadCategories,
     updateCategory
 } from "@/api/categoryApi";
+import Toast from "@/components/Toast";
 
 // Same order as the backend: display order first, then name.
 function sortCategories(categories: Category[]) {
@@ -151,6 +152,7 @@ export default function CategoryList() {
                     onClose={() => setDeletingCategory(null)}
                 />
             )}
+            <Toast message={successMessage} isSuccess={true} onClose={() => setSuccessMessage('')}/>
         </section>
     );
 }

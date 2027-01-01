@@ -87,3 +87,14 @@
 .outOfStock {
     color: #fca5a5;
 }
+
+.editLink {
+    display: inline-flex;
+    padding: 10px;
+    border-radius: 8px;
+    color: #b9a4ff;
+}
+
+.editLink:hover {
+    background: rgba(123, 92, 255, .14);
+}
