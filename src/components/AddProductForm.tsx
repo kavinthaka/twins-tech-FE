@@ -9,20 +9,7 @@ import SpecificationTable, {type SpecificationGroup} from "@/components/Specific
 import {getUploadUrls, uploadFile, type ImageTicket} from "@/api/imageUploadApi";
 import Toast from "@/components/Toast";
 import {mockBrands, mockCategories} from '@/lib/mockData';
-
-const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-const maxImageBytes = 2 * 1024 * 1024;
-const maxImages = 5;
-const maxTotalImageBytes = 3 * 1024 * 1024;
-
-function readImage(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-    });
-}
+import {imageTypes, maxImageBytes, maxImages, maxTotalImageBytes, readImage} from '@/lib/productImages';
 
 // Convert the specification table into one { name: value } object for the Java Map.
 function readSpecifications(text: string) {
