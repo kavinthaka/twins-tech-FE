@@ -1,6 +1,9 @@
 'use client';
 
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
+import {ImagePlus} from 'lucide-react';
+import {imageTypes, maxImageBytes, maxImages, maxTotalImageBytes, readImage} from '@/lib/productImages';
+import type {NewImage} from '@/lib/productImages';
 import Link from 'next/link';
 import {loadStockItem} from '@/api/stockItemApi';
 import type {StockItem} from '@/api/stockItemApi';
@@ -32,6 +35,11 @@ export default function EditProductForm({stockItemId, categories, brands}: EditP
     const [item, setItem] = useState<StockItem | null>(null);
     const [values, setValues] = useState<StockItemFormValues>(emptyStockItemValues);
     const [loadError, setLoadError] = useState('');
+    const fileInput = useRef<HTMLInputElement>(null);
+    const [removedImageKeys, setRemovedImageKeys] = useState<string[]>([]);
+    const [newImages, setNewImages] = useState<NewImage[]>([]);
+    const [imageError, setImageError] = useState('');
+    const [isReading, setIsReading] = useState(false);
 
     useEffect(() => {
         loadStockItem(stockItemId)
@@ -52,6 +60,71 @@ export default function EditProductForm({stockItemId, categories, brands}: EditP
         categoryOptions.push({id: item.categoryId, label: item.categoryName});
     }
 
+    // Saved images that the admin did not remove.
+    const keptImageKeys = item.imageKeys.filter((key) => !removedImageKeys.includes(key));
+    const imageCount = keptImageKeys.length + newImages.length;
+
+    function removeSavedImage(imageKey: string) {
+        setRemovedImageKeys([...removedImageKeys, imageKey]);
+        setImageError('');
+    }
+
+    function removeNewImage(imageToRemove: NewImage) {
+        setNewImages(newImages.filter((image) => image !== imageToRemove));
+        setImageError('');
+    }
+
+    async function selectImages(files: FileList) {
+        if (isReading || files.length === 0) return;
+        const selectedFiles = Array.from(files);
+
+        // 1. Check the number of images.
+        if (imageCount + selectedFiles.length > maxImages) {
+            setImageError('Add up to 5 images. Remove an image before adding more.');
+            return;
+        }
+
+        // 2. Check the type and size of each image.
+        let totalBytes = 0;
+        for (const image of newImages) {
+            totalBytes = totalBytes + image.size;
+        }
+        for (const file of selectedFiles) {
+            const isWrongType = !imageTypes.includes(file.type);
+            const isWrongSize = file.size === 0 || file.size > maxImageBytes;
+            if (isWrongType || isWrongSize) {
+                setImageError('Choose JPEG, PNG, or WebP images up to 2 MB each.');
+                return;
+            }
+            totalBytes = totalBytes + file.size;
+        }
+        if (totalBytes > maxTotalImageBytes) {
+            setImageError('The new images must be 3 MB or less in total.');
+            return;
+        }
+
+        // 3. Read the images and skip the same file.
+        setIsReading(true);
+        setImageError('');
+        try {
+            const addedImages: NewImage[] = [];
+            for (const file of selectedFiles) {
+                const src = await readImage(file);
+                const isSameFile = [...newImages, ...addedImages].some((image) => image.src === src);
+                if (isSameFile) {
+                    setImageError(file.name + ' is already added.');
+                } else {
+                    addedImages.push({name: file.name, size: file.size, src: src, file: file});
+                }
+            }
+            setNewImages([...newImages, ...addedImages]);
+        } catch {
+            setImageError('Could not read the image. Try selecting it again.');
+        } finally {
+            setIsReading(false);
+        }
+    }
+
     return (
         <section className={styles.page}>
             <header className={styles.heading}>
@@ -61,18 +134,83 @@ export default function EditProductForm({stockItemId, categories, brands}: EditP
 
             <div className={styles.panel}>
                 <div className={styles.fields}>
-                    <ul className={styles.imageList}>
-                        {item.imageKeys.map((imageKey, index) => (
-                            <li key={imageKey} className={styles.fileDetails}>
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img
-                                    className={styles.preview}
-                                    src={imageBaseUrl + '/' + imageKey}
-                                    alt={`Product image ${index + 1}`}
-                                />
-                            </li>
-                        ))}
-                    </ul>
+                    <div
+                        className={styles.imagePanel}
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={(event) => {
+                            event.preventDefault();
+                            void selectImages(event.dataTransfer.files);
+                        }}
+                    >
+                        <ImagePlus size={28} aria-hidden="true"/>
+                        <p>Drag and drop up to 5 product images here</p>
+                        <input
+                            ref={fileInput}
+                            type="file"
+                            hidden
+                            multiple
+                            accept={imageTypes.join(',')}
+                            onChange={(event) => {
+                                if (event.currentTarget.files) void selectImages(event.currentTarget.files);
+                                event.currentTarget.value = '';
+                            }}
+                        />
+                        <button
+                            type="button"
+                            className={styles.imageButton}
+                            disabled={isReading}
+                            onClick={() => fileInput.current?.click()}
+                        >
+                            {isReading ? 'Reading images…' : 'Select files'}
+                        </button>
+                        <p className={styles.imageHint}>JPEG, PNG, or WebP · 2 MB each, 3 MB total for new images</p>
+                        <p className={styles.imageHint} role="status">{imageCount} of {maxImages} images selected</p>
+
+                        {imageCount > 0 && (
+                            <ul className={styles.imageList}>
+                                {/* Images already saved in the backend. */}
+                                {keptImageKeys.map((imageKey, index) => (
+                                    <li key={imageKey} className={styles.fileDetails}>
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img
+                                            className={styles.preview}
+                                            src={imageBaseUrl + '/' + imageKey}
+                                            alt={`Saved image ${index + 1}`}
+                                        />
+                                        <span>Saved image {index + 1}</span>
+                                        <button
+                                            type="button"
+                                            className={styles.imageButton}
+                                            disabled={isReading}
+                                            aria-label={`Remove saved image ${index + 1}`}
+                                            onClick={() => removeSavedImage(imageKey)}
+                                        >
+                                            Remove
+                                        </button>
+                                    </li>
+                                ))}
+
+                                {/* Images picked now and not uploaded yet. */}
+                                {newImages.map((image, index) => (
+                                    <li key={image.src} className={styles.fileDetails}>
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img className={styles.preview} src={image.src} alt={`New image ${index + 1}`}/>
+                                        <span>{image.name}</span>
+                                        <button
+                                            type="button"
+                                            className={styles.imageButton}
+                                            disabled={isReading}
+                                            aria-label={`Remove new image ${index + 1}, ${image.name}`}
+                                            onClick={() => removeNewImage(image)}
+                                        >
+                                            Remove
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        {imageError && <p role="alert" className={styles.error}>{imageError}</p>}
+                    </div>
 
                     <StockItemFields
                         values={values}

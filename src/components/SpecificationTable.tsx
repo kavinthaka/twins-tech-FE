@@ -29,9 +29,7 @@ const processorExample: SpecificationGroup = {
     ],
 };
 
-export default function SpecificationTable({
-                                               initialGroup = processorExample,
-                                           }: Props) {
+export default function SpecificationTable({initialGroup = processorExample,}: Props) {
     const [rows, setRows] = useState<EditableRow[]>(() =>
         initialGroup.rows.map(([name, value], id) => ({ id, name, value }))
     );
